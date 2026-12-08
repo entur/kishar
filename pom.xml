@@ -38,7 +38,7 @@
 
         <camel.version>4.23.0</camel.version>
         <protobuf.version>4.36.2</protobuf.version>
-        <rest-assured.version>6.3.0</rest-assured.version>
+        <rest-assured.version>7.0.0</rest-assured.version>
         <!-- Must track the jetty-server version that camel-jetty pulls in transitively -->
         <jetty.version>12.1.15</jetty.version>
     </properties>
