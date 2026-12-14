@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Kishar is a Spring Boot microservice that converts SIRI (Service Interface for Real-time Information) transit data to GTFS-RT (General Transit Feed Specification - Realtime) format. It receives SIRI data from Google Pub/Sub topics (produced by Anshar) and exposes GTFS-RT feeds via REST endpoints.
 
 **Technology Stack:**
-- Java 17
+- Java 21
 - Spring Boot 3.5.8 with WebFlux
 - Apache Camel 4.16.0 for message routing
 - Google Protocol Buffers 4.33.2
