@@ -17,7 +17,6 @@ package org.entur.kishar.metrics;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.ImmutableTag;
-import io.micrometer.core.instrument.Meter;
 import io.micrometer.core.instrument.Tag;
 import io.micrometer.prometheusmetrics.PrometheusConfig;
 import io.micrometer.prometheusmetrics.PrometheusMeterRegistry;
@@ -26,11 +25,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Component
 public class PrometheusMetricsService extends PrometheusMeterRegistry {
@@ -46,6 +45,7 @@ public class PrometheusMetricsService extends PrometheusMeterRegistry {
 
     private final Map<String, Counter> parsedEntityCounters = new ConcurrentHashMap<>();
     private final Map<String, Counter> filteredEntityCounters = new ConcurrentHashMap<>();
+    private final Map<String, AtomicInteger> gtfsRtEntityTotals = new ConcurrentHashMap<>();
 
     public PrometheusMetricsService() {
         super(PrometheusConfig.DEFAULT);
@@ -71,30 +71,17 @@ public class PrometheusMetricsService extends PrometheusMeterRegistry {
         }
     }
 
-    public synchronized void registerTotalGtfsRtEntities(int etCount, int vmCount, int sxCount) {
-        // Create list copy to avoid concurrent modification
-        List<Meter> metersToRemove = new ArrayList<>();
-        for (Meter meter : this.getMeters()) {
-            if (GTFSRT_ENTITIES_TOTAL.equals(meter.getId().getName())) {
-                metersToRemove.add(meter);
-            }
-        }
+    public void registerTotalGtfsRtEntities(int etCount, int vmCount, int sxCount) {
+        setTotalGtfsRtEntities("SIRI_ET", etCount);
+        setTotalGtfsRtEntities("SIRI_VM", vmCount);
+        setTotalGtfsRtEntities("SIRI_SX", sxCount);
+    }
 
-        // Remove after iteration
-        for (Meter meter : metersToRemove) {
-            this.remove(meter);
-        }
-
-        List<Tag> counterTags = new ArrayList<>();
-        counterTags.add(new ImmutableTag("dataType", "SIRI_ET"));
-        super.gauge(GTFSRT_ENTITIES_TOTAL, counterTags, BigInteger.valueOf(etCount), BigInteger::doubleValue);
-
-        counterTags = new ArrayList<>();
-        counterTags.add(new ImmutableTag("dataType", "SIRI_VM"));
-        super.gauge(GTFSRT_ENTITIES_TOTAL, counterTags, BigInteger.valueOf(vmCount), BigInteger::doubleValue);
-
-        counterTags = new ArrayList<>();
-        counterTags.add(new ImmutableTag("dataType", "SIRI_SX"));
-        super.gauge(GTFSRT_ENTITIES_TOTAL, counterTags, BigInteger.valueOf(sxCount), BigInteger::doubleValue);
+    // Each gauge is registered once and then only updated. Removing and re-registering it makes
+    // a concurrent scrape miss it, or see it twice and fail with DuplicateLabelsException.
+    private void setTotalGtfsRtEntities(String dataType, int count) {
+        gtfsRtEntityTotals.computeIfAbsent(dataType, type ->
+                gauge(GTFSRT_ENTITIES_TOTAL, List.of(new ImmutableTag("dataType", type)), new AtomicInteger())
+        ).set(count);
     }
 }
