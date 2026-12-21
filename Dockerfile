@@ -1,4 +1,4 @@
-FROM bellsoft/liberica-openjdk-debian:25
+FROM bellsoft/liberica-openjdk-debian:27
 
 RUN addgroup appuser && adduser --disabled-password appuser --ingroup appuser
 USER appuser
