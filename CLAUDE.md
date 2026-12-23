@@ -31,8 +31,8 @@ mvn test
 # Run a specific test
 mvn test -Dtest=SiriToGtfsRealtimeServiceTest
 
-# Build Docker image (requires env vars: CONTAINER_REPO, CONTAINER_REGISTRY_USER, CONTAINER_REGISTRY_PASSWORD)
-mvn jib:build
+# Build the Docker image (distroless Java 21; build the jar first)
+mvn package -Dmaven.test.skip && docker build -t kishar .
 ```
 
 **Protocol Buffers:**
