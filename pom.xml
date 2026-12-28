@@ -33,11 +33,11 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <spring-boot-plugin.version>4.2.0</spring-boot-plugin.version>
-        <spring-boot.version>4.2.0</spring-boot.version>
+        <spring-boot-plugin.version>4.2.1</spring-boot-plugin.version>
+        <spring-boot.version>4.2.1</spring-boot.version>
 
         <camel.version>4.24.0</camel.version>
-        <protobuf.version>4.37.0</protobuf.version>
+        <protobuf.version>4.37.1</protobuf.version>
         <rest-assured.version>6.3.0</rest-assured.version>
         <!-- Must track the jetty-server version that camel-jetty pulls in transitively -->
         <jetty.version>12.1.16</jetty.version>
